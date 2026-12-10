@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" alignment="CENTER" prefWidth="600" prefHeight="400">
+    <Label text="ManaCondos - proyecto base"/>
+</VBox>
