@@ -13,7 +13,8 @@ public class App extends Application
         FXMLLoader loader = new FXMLLoader(App.class.getResource("view/principal-view.fxml"));
         Scene scene = new Scene(loader.load());
         stage.setTitle("ManaCondos - Gestión de gastos comunes");
-        stage.setScene(scene);        stage.show();
+        stage.setScene(scene);
+        stage.show();
 
     }
 }
