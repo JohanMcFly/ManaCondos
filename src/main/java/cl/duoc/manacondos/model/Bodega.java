@@ -1,6 +1,6 @@
 package cl.duoc.manacondos.model;
 
-public class Bodega extends Unidad
+public class Bodega extends Unidad implements Ubicable
 {
     public static final String TIPO = "Bodega";
     public static final String PREFIJO = "BOD";

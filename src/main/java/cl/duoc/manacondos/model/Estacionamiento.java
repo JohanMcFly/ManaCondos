@@ -1,6 +1,6 @@
 package cl.duoc.manacondos.model;
 
-public class Estacionamiento extends Unidad
+public class Estacionamiento extends Unidad implements Ubicable
 {
     public static final String TIPO    = "Estacionamiento";
     public static final String PREFIJO = "EST";
