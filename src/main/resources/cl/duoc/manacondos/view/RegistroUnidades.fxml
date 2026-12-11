@@ -116,9 +116,6 @@
             <CheckBox fx:id="chkVentilacion" text="Con ventilación" />
          </children>
       </HBox>
-      <Label text="Nivel Bodega" />
-      <TextField fx:id="txtNivelBodega" prefWidth="90.0" promptText="-2 a 0" />
-      <CheckBox fx:id="chkVentilacion" text="Con ventilación" />
       <HBox fx:id="boxEstacionamiento" alignment="CENTER_LEFT" managed="false" spacing="10.0" visible="false">
          <children>
             <Label text="Nivel (-3 a -1):" />
@@ -126,9 +123,6 @@
             <CheckBox fx:id="chkTechado" text="Techado" />
          </children>
       </HBox>
-      <Label text="Nivel Estacionamiento" />
-      <TextField fx:id="txtNivelEstacionamiento" prefWidth="90.0" promptText="-3 a -1" />
-      <CheckBox fx:id="chkTechado" text="Techado" />
       <HBox alignment="CENTER_LEFT" spacing="12.0">
          <children>
             <Button fx:id="btnGuardarUnidad" onAction="#handleRegistrarUnidad" prefHeight="7.0" prefWidth="105.0" text="Registrar Unidad">
