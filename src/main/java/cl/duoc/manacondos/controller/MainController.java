@@ -4,8 +4,10 @@ import cl.duoc.manacondos.dao.PersistenciaException;
 import cl.duoc.manacondos.dao.UnidadRepository;
 import cl.duoc.manacondos.model.Propietario;
 import cl.duoc.manacondos.model.Unidad;
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.TabPane;
 
 public class MainController {
@@ -16,20 +18,35 @@ public class MainController {
     @FXML private GestionUbicablesController ubicablesTabController;
 
     private UnidadRepository repository;
-    private ObservableList<Propietario> propietarios;
     private ObservableList<Unidad> unidades;
 
-    public void initData(UnidadRepository repository,
-                         ObservableList<Propietario> propietarios,
-                         ObservableList<Unidad> unidades) {
+    public void initData(UnidadRepository repository)
+    {
         this.repository = repository;
-        this.propietarios = propietarios;
-        this.unidades = unidades;
+        this.unidades = FXCollections.observableArrayList();
 
-        tabPane.getSelectionModel().selectedIndexProperty().addListener((obs, oldIdx, newIdx) -> {
-            if (newIdx != null && newIdx.intValue() == 1 && listadoTabController != null) {
+        try
+        {
+            unidades.setAll(repository.ListarTodas());
+        } catch (PersistenciaException e)
+        {
+            Alert alerta = new Alert(Alert.AlertType.ERROR);
+            alerta.setHeaderText("No se pudieron cargar las unidades");
+            alerta.setContentText(e.getMessage());
+            alerta.show();
+        }
+        registroTabController.initContext(repository, unidades);
+        listadoTabController.initContext(repository, unidades);
+        ubicablesTabController.initContext(repository, unidades);
+
+        tabPane.getSelectionModel().selectedIndexProperty().addListener((obs, anterior, nueva) ->
+        {
+            if (nueva.intValue() == 1 )
+            {
                 listadoTabController.handleRefrescar();
-            } else if (newIdx != null && newIdx.intValue() == 2 && ubicablesTabController != null) {
+            }
+            else if (nueva.intValue() == 2)
+            {
                 ubicablesTabController.refrescarLista();
             }
         });
