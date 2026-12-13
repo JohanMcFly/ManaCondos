@@ -1,5 +1,7 @@
 package cl.duoc.manacondos.controller;
 
+import cl.duoc.manacondos.dao.PersistenciaException;
+import cl.duoc.manacondos.dao.UnidadRepository;
 import cl.duoc.manacondos.model.*;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -9,9 +11,8 @@ import javafx.scene.layout.HBox;
 public class RegistroUnidadesController {
 
     @FXML private TextField txtRut;
-    @FXML private TextField txtNombreProp;
+    @FXML private TextField txtNombre;
     @FXML private ComboBox<String> cmbTipo;
-    @FXML private ComboBox<Propietario> cmbPropietario;
     @FXML private TextField txtCodigo;
     @FXML private TextField txtMetros;
     @FXML private ComboBox<String> cmbEstado;
@@ -30,9 +31,8 @@ public class RegistroUnidadesController {
 
     @FXML private Label lblMensaje;
 
-    private ObservableList<Propietario> propietarios;
     private ObservableList<Unidad> unidades;
-    private Runnable onDataMutated;
+    private UnidadRepository repository;
 
     @FXML
     public void initialize() {
@@ -42,35 +42,16 @@ public class RegistroUnidadesController {
         cmbEstado.getItems().addAll(Unidad.PENDIENTE, Unidad.PAGADO, Unidad.CONCILIADO);
         cmbEstado.setValue(Unidad.PENDIENTE);
 
-        cmbPropietario.setCellFactory(lv -> new ListCell<>() {
-            @Override
-            protected void updateItem(Propietario item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? null : item.getRut() + " - " + item.getNombre());
-            }
-        });
-        cmbPropietario.setButtonCell(new ListCell<>() {
-            @Override
-            protected void updateItem(Propietario item, boolean empty) {
-                super.updateItem(item, empty);
-                setText(empty || item == null ? "Seleccione propietario" : item.getRut() + " - " + item.getNombre());
-            }
-        });
-
         actualizarCamposTipo();
     }
 
-    public void initContext(ObservableList<Propietario> propietarios,
-                            ObservableList<Unidad> unidades,
-                            Runnable onDataMutated) {
-        this.propietarios = propietarios;
+    public void initContext(UnidadRepository repository, ObservableList<Unidad> unidades)
+    {
+        this.repository = repository;
         this.unidades = unidades;
-        this.onDataMutated = onDataMutated;
-        cmbPropietario.setItems(propietarios);
-        if (!propietarios.isEmpty() && cmbPropietario.getValue() == null) {
-            cmbPropietario.setValue(propietarios.get(0));
-        }
     }
+
+
 
     @FXML
     private void handleCambioTipo() {
@@ -102,30 +83,9 @@ public class RegistroUnidadesController {
     }
 
     @FXML
-    private void handleAgregarPropietario() {
-        try {
-            Propietario nuevo = new Propietario(txtRut.getText(), txtNombreProp.getText());
-            boolean existe = propietarios.stream().anyMatch(p -> p.getRut().equals(nuevo.getRut()));
-            if (existe) {
-                throw new IllegalArgumentException("Ya existe un propietario registrado con el RUT " + nuevo.getRut());
-            }
-            propietarios.add(nuevo);
-            cmbPropietario.setValue(nuevo);
-            txtRut.clear();
-            txtNombreProp.clear();
-            notificarCambio("Propietario agregado y guardado: " + nuevo.getRut() + " - " + nuevo.getNombre());
-        } catch (IllegalArgumentException ex) {
-            mostrarError(ex.getMessage());
-        }
-    }
-
-    @FXML
     private void handleRegistrarUnidad() {
         try {
-            Propietario prop = cmbPropietario.getValue();
-            if (prop == null) {
-                throw new IllegalArgumentException("Debe seleccionar un propietario.");
-            }
+            Propietario prop = new Propietario(txtRut.getText(), txtNombre.getText());
             double metros = Double.parseDouble(txtMetros.getText().trim());
             String codigo = txtCodigo.getText().trim();
             String estado = cmbEstado.getValue();
@@ -150,20 +110,21 @@ public class RegistroUnidadesController {
                 throw new IllegalArgumentException("Ya existe una unidad registrada con el código " + creada.getCodigo());
             }
 
+            repository.insertar(creada);
             unidades.add(creada);
             limpiarFormularioUnidad();
             notificarCambio("Unidad registrada y guardada: " + creada.getCodigo() + " (" + creada.getTipo() + ")");
         } catch (NumberFormatException ex) {
             mostrarError("Ingrese valores numéricos válidos en metros, piso, dormitorios o nivel.");
+        } catch (PersistenciaException ex) {
+            mostrarError("Error al guardar en la base de datos: " + ex.getMessage());
         } catch (IllegalArgumentException ex) {
             mostrarError(ex.getMessage());
         }
     }
 
     private void notificarCambio(String mensajeExito) {
-        if (onDataMutated != null) {
-            onDataMutated.run();
-        }
+
         lblMensaje.setStyle("-fx-text-fill: green;");
         lblMensaje.setText(mensajeExito);
     }
