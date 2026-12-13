@@ -16,12 +16,12 @@
                 </Tab>
                 <Tab text="Listado y Gastos">
                     <content>
-                        <fx:include fx:id="listadoTab" source="ListadoGastos.fxml"/>
+                        <fx:include fx:id="listadoTab" source="ListadoGastosView.fxml"/>
                     </content>
                 </Tab>
                 <Tab text="Estado y Ubicables">
                     <content>
-                        <fx:include fx:id="ubicablesTab" source="GestionUbicables.fxml"/>
+                        <fx:include fx:id="ubicablesTab" source="GestionUbicablesView.fxml"/>
                     </content>
                 </Tab>
             </tabs>
