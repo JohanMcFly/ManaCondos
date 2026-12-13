@@ -1,5 +1,7 @@
 package cl.duoc.manacondos.controller;
 
+import cl.duoc.manacondos.dao.PersistenciaException;
+import cl.duoc.manacondos.dao.UnidadRepository;
 import cl.duoc.manacondos.model.Ubicable;
 import cl.duoc.manacondos.model.Unidad;
 import javafx.collections.ObservableList;
@@ -16,7 +18,7 @@ public class GestionUbicablesController {
     @FXML private Label lblEstado;
 
     private ObservableList<Unidad> unidades;
-    private Runnable onDataMutated;
+    private UnidadRepository repository;
 
     @FXML
     public void initialize() {
@@ -59,9 +61,10 @@ public class GestionUbicablesController {
         });
     }
 
-    public void initContext(ObservableList<Unidad> unidades, Runnable onDataMutated) {
+    public void initContext(UnidadRepository repository, ObservableList<Unidad> unidades) {
+
+        this.repository = repository;
         this.unidades = unidades;
-        this.onDataMutated = onDataMutated;
         this.listaUnidades.setItems(unidades);
     }
 
@@ -80,13 +83,15 @@ public class GestionUbicablesController {
         }
         try {
             sel.setEstado(cmbNuevoEstado.getValue());
+            repository.actualizar(sel);
             listaUnidades.refresh();
-            if (onDataMutated != null) {
-                onDataMutated.run();
-            }
             lblEstado.setStyle("-fx-text-fill: green;");
             lblEstado.setText("Estado actualizado y guardado ('" + sel.getEstado() + "') para " + sel.getCodigo() + ".");
-        } catch (IllegalArgumentException ex) {
+        }
+        catch (PersistenciaException ex) {
+            mostrarError("Error al guardar en la base de datos: " + ex.getMessage());}
+
+        catch (IllegalArgumentException ex) {
             mostrarError(ex.getMessage());
         }
     }
@@ -101,15 +106,16 @@ public class GestionUbicablesController {
         try {
             int nuevoNivel = Integer.parseInt(txtNuevoNivel.getText().trim());
             ub.setNivel(nuevoNivel);
+            repository.actualizar(sel);
             listaUnidades.refresh();
-            if (onDataMutated != null) {
-                onDataMutated.run();
-            }
             lblEstado.setStyle("-fx-text-fill: green;");
             lblEstado.setText("Nivel actualizado y guardado (" + ub.getNivel() + ") para " + sel.getCodigo() + ".");
         } catch (NumberFormatException ex) {
             mostrarError("El nivel debe ser un número entero.");
-        } catch (IllegalArgumentException ex) {
+        } catch (PersistenciaException ex){
+            mostrarError("Error al guardar en la base de datos: " + ex.getMessage());
+        }
+        catch (IllegalArgumentException ex) {
             mostrarError(ex.getMessage());
         }
     }
