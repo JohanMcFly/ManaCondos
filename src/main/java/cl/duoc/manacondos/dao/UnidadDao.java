@@ -4,7 +4,7 @@ import cl.duoc.manacondos.model.Unidad;
 
 import java.util.List;
 
-public interface UnidadDao {
+public interface UnidadDao  {
     void insertar(Unidad unidad) throws PersistenciaException;
     void actualizar(Unidad unidad) throws PersistenciaException;
     void eliminar(String codigo) throws PersistenciaException;
