@@ -42,6 +42,6 @@
             <TableColumn fx:id="colGasto" text="Gasto Común"/>
         </columns>
     </TableView>
-
+    <Button text="Eliminar seleccionada" onAction="#handleEliminar"/>
     <Label fx:id="lblTotal" style="-fx-font-weight: bold;"/>
 </VBox>

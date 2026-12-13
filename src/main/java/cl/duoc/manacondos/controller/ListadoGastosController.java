@@ -1,5 +1,6 @@
 package cl.duoc.manacondos.controller;
 
+import cl.duoc.manacondos.dao.PersistenciaException;
 import cl.duoc.manacondos.dao.UnidadRepository;
 import cl.duoc.manacondos.model.*;
 import javafx.beans.property.SimpleStringProperty;
@@ -8,6 +9,7 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import java.util.Optional;
 
 public class ListadoGastosController {
 
@@ -84,6 +86,42 @@ public class ListadoGastosController {
         }
         actualizarTotal();
     }
+
+    @FXML
+    private void handleEliminar()
+    {
+        Unidad seleccionada = tabla.getSelectionModel().getSelectedItem();
+        if (seleccionada == null)
+        {
+            Alert aviso = new Alert(Alert.AlertType.WARNING);
+            aviso.setHeaderText("Seleccione una unidad de la tabla");
+            aviso.show();
+            return;
+        }
+
+        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmacion.setHeaderText("¿Eliminar la unidad " + seleccionada.getCodigo() + "?");
+        confirmacion.setContentText("Esta acción no se puede deshacer.");
+        Optional<ButtonType> respuesta = confirmacion.showAndWait();
+
+        if (respuesta.isPresent() && respuesta.get() == ButtonType.OK)
+        {
+            try
+            {
+                repository.eliminar(seleccionada.getCodigo());
+                unidades.remove(seleccionada);
+            }
+            catch (PersistenciaException e)
+            {
+                Alert error = new Alert(Alert.AlertType.ERROR);
+                error.setHeaderText("No se pudo eliminar la unidad");
+                error.setContentText(e.getMessage());
+                error.show();
+            }
+        }
+    }
+
+
 
     private void aplicarFiltros() {
         if (filtradas == null) {
