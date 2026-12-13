@@ -1,20 +1,19 @@
 package cl.duoc.manacondos.controller;
 
+import cl.duoc.manacondos.dao.UnidadRepository;
 import cl.duoc.manacondos.model.*;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
-import javafx.scene.control.ComboBox;
-import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
+import javafx.scene.control.*;
 
 public class ListadoGastosController {
 
     @FXML private ComboBox<String> cmbFiltroTipo;
     @FXML private ComboBox<String> cmbFiltroEstado;
+    @FXML private TextField txtBuscar;
     @FXML private TableView<Unidad> tabla;
     @FXML private TableColumn<Unidad, String> colCodigo;
     @FXML private TableColumn<Unidad, String> colTipo;
@@ -25,6 +24,7 @@ public class ListadoGastosController {
     @FXML private TableColumn<Unidad, String> colGasto;
     @FXML private Label lblTotal;
 
+    private UnidadRepository repository;
     private ObservableList<Unidad> unidades;
     private FilteredList<Unidad> filtradas;
 
@@ -48,9 +48,15 @@ public class ListadoGastosController {
         colEstado.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEstado()));
         colGasto.setCellValueFactory(c -> new SimpleStringProperty(
                 String.format("$%,.0f", c.getValue().calcularGastoComun())));
+        txtBuscar.textProperty().addListener((obs, anterior, nuevo) ->
+        {
+            aplicarFiltros();
+            actualizarTotal();
+        });
     }
 
-    public void initContext(ObservableList<Unidad> unidades) {
+    public void initContext(UnidadRepository repository, ObservableList<Unidad> unidades) {
+        this.repository = repository;
         this.unidades = unidades;
         this.filtradas = new FilteredList<>(unidades, u -> true);
         this.tabla.setItems(filtradas);
@@ -85,12 +91,18 @@ public class ListadoGastosController {
         }
         String tipoSel = cmbFiltroTipo.getValue();
         String estadoSel = cmbFiltroEstado.getValue();
+        String texto = txtBuscar.getText().trim().toLowerCase();
+
         filtradas.setPredicate(u -> {
             boolean coincideTipo = tipoSel == null || "Todos".equals(tipoSel)
                     || u.getTipo().equalsIgnoreCase(tipoSel);
             boolean coincideEstado = estadoSel == null || "Todos".equals(estadoSel)
                     || u.getEstado().equalsIgnoreCase(estadoSel);
-            return coincideTipo && coincideEstado;
+            boolean coincideTexto = texto.isEmpty()
+                    || u.getCodigo().toLowerCase().contains(texto)
+                    || u.getPropietario().getRut().toLowerCase().contains(texto)
+                    || u.getPropietario().getNombre().toLowerCase().contains(texto);
+            return coincideTipo && coincideEstado && coincideTexto;
         });
     }
 

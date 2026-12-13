@@ -8,6 +8,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TextField?>
 
 <VBox spacing="12.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="cl.duoc.manacondos.controller.ListadoGastosController" VBox.vgrow="ALWAYS">
@@ -22,6 +23,8 @@
         <ComboBox fx:id="cmbFiltroTipo" onAction="#handleFiltrar"/>
         <Label text="Estado:"/>
         <ComboBox fx:id="cmbFiltroEstado" onAction="#handleFiltrar"/>
+        <Label text="Buscar:"/>
+        <TextField fx:id="txtBuscar" promptText="Código, RUT o nombre" prefWidth="200.0"/>
         <Button text="Refrescar" onAction="#handleRefrescar"/>
     </HBox>
 
